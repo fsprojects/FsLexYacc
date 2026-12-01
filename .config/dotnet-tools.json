@@ -3,21 +3,21 @@
   "isRoot": true,
   "tools": {
     "fantomas": {
-      "version": "8.1.0",
+      "version": "8.1.3",
       "commands": [
         "fantomas"
       ],
       "rollForward": false
     },
     "fsdocs-tool": {
-      "version": "23.0.0-alpha.8",
+      "version": "23.0.0-alpha.9",
       "commands": [
         "fsdocs"
       ],
       "rollForward": false
     },
     "fsharp-analyzers": {
-      "version": "0.41.0",
+      "version": "0.43.0",
       "commands": [
         "fsharp-analyzers"
       ],

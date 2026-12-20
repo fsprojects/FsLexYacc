@@ -73,3 +73,5 @@
 *.variation2 eol=crlf
 *.bsl eol=crlf
 *.utf8 eol=crlf
+
+.github/workflows/*.lock.yml linguist-generated=true

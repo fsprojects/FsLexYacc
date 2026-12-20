@@ -245,8 +245,6 @@ let writeSpecToFile (generatorState: GeneratorState) (spec: ParserSpec) (compile
     if generatorState.compat then
         writer.WriteLine "open Microsoft.FSharp.Compatibility.OCaml.Parsing"
 
-    writer.WriteCode spec.Header
-
     // Print the datatype for the tokens
     writer.WriteLine "// This type is the type of tokens accepted by the parser"
 
@@ -378,6 +376,8 @@ let writeSpecToFile (generatorState: GeneratorState) (spec: ParserSpec) (compile
              // We used to use (null : obj) but that leads to warnings when nullable reference types are enabled.
              // box null does the right thing regardless of NRT and gets optimized to a single ldnull.
              | None -> "Microsoft.FSharp.Core.Operators.box null")
+
+    writer.WriteCode spec.Header
 
     for key, _ in spec.Types |> List.countBy fst |> List.filter (fun (_, n) -> n > 1) do
         failwithf "%s is given multiple %%type declarations" key

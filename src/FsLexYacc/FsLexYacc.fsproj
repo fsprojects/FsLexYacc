@@ -28,7 +28,11 @@
     <None Include="../../docs/img/logo.png" Pack="true" PackagePath="logo.png" />
   </ItemGroup>
 
-  <!-- The sources fslex.fsx and fsyacc.fsx load, for running either tool straight from a script. -->
+  <!--
+    The sources fslex.fsx and fsyacc.fsx load, for running either tool straight from a script.
+    The lexers and parsers are generated into the intermediate folder of the Release build that
+    BuildTools runs, hence the obj paths.
+  -->
   <ItemGroup Label="Script sources">
     <None Include="../FsLexYacc.Runtime/Lexing.fsi" Pack="true" PackagePath="src/fslex/;src/fsyacc/" />
     <None Include="../FsLexYacc.Runtime/Lexing.fs" Pack="true" PackagePath="src/fslex/;src/fsyacc/" />
@@ -37,13 +41,15 @@
     <None Include="../Common/Arg.fsi" Pack="true" PackagePath="src/fslex/;src/fsyacc/" />
     <None Include="../Common/Arg.fs" Pack="true" PackagePath="src/fslex/;src/fsyacc/" />
     <None Include="../FsLex.Core/fslexast.fs" Pack="true" PackagePath="src/fslex/" />
-    <None Include="../FsLex.Core/fslexpars.fs" Pack="true" PackagePath="src/fslex/" />
-    <None Include="../FsLex.Core/fslexlex.fs" Pack="true" PackagePath="src/fslex/" />
+    <None Include="../FsLex.Core/obj/Release/$(TargetFramework)/fslexpars.fs" Pack="true" PackagePath="src/fslex/" />
+    <None Include="../FsLex.Core/obj/Release/$(TargetFramework)/fslexlex.fs" Pack="true" PackagePath="src/fslex/" />
+    <None Include="../FsLex.Core/fslexdriver.fs" Pack="true" PackagePath="src/fslex/" />
     <None Include="../FsLex/fslex.fs" Pack="true" PackagePath="src/fslex/" />
     <None Include="../FsLex/fslex.fsx" Pack="true" PackagePath="src/fslex/" />
     <None Include="../FsYacc.Core/fsyaccast.fs" Pack="true" PackagePath="src/fsyacc/" />
-    <None Include="../FsYacc.Core/fsyaccpars.fs" Pack="true" PackagePath="src/fsyacc/" />
-    <None Include="../FsYacc.Core/fsyacclex.fs" Pack="true" PackagePath="src/fsyacc/" />
+    <None Include="../FsYacc.Core/obj/Release/$(TargetFramework)/fsyaccpars.fs" Pack="true" PackagePath="src/fsyacc/" />
+    <None Include="../FsYacc.Core/obj/Release/$(TargetFramework)/fsyacclex.fs" Pack="true" PackagePath="src/fsyacc/" />
+    <None Include="../FsYacc.Core/fsyaccdriver.fs" Pack="true" PackagePath="src/fsyacc/" />
     <None Include="../FsYacc/fsyacc.fs" Pack="true" PackagePath="src/fsyacc/" />
     <None Include="../FsYacc/fsyacc.fsx" Pack="true" PackagePath="src/fsyacc/" />
   </ItemGroup>

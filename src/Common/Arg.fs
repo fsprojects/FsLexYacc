@@ -168,7 +168,12 @@ type ArgParser() =
 #else
     static member Parse(arguments, ?otherArgs, ?usageText) =
         let current = ref 0
+#if INTERACTIVE
+        // The process arguments start with fsi itself, which would make the script the input file.
+        let argv = fsi.CommandLineArgs
+#else
         let argv = System.Environment.GetCommandLineArgs()
+#endif
 
         try
             ArgParser.ParsePartial(current, argv, arguments, ?otherArgs = otherArgs, ?usageText = usageText)

@@ -26,8 +26,11 @@ dotnet fsi build.fsx
 
 On Unix `./build.sh` does the same; on Windows use `build.cmd`. The default
 Build pipeline restores, checks formatting, publishes the `fslex` and `fsyacc`
-tools, builds the runtime and the sample projects, runs `dotnet test .`, and
-runs `tests/fsyacc/OldFsYaccTests.fsx`. It needs a .NET 10 SDK on `PATH`.
+tools, builds the runtime and the sample projects, runs the JSON sample's
+`Script.fsx`, runs `dotnet test .`, runs `tests/fsyacc/OldFsYaccTests.fsx`,
+packs the NuGet packages into `bin` without publishing them, and runs
+`fslex.fsx` and `fsyacc.fsx` out of the package. It needs a .NET 10 SDK on
+`PATH`.
 
 Formatting is part of the build and must pass:
 

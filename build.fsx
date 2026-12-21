@@ -130,15 +130,16 @@ let deleteFiles (files: string list) =
 let targetFramework = "net10.0"
 
 /// Sources fslex and fsyacc regenerate. They are deleted first so that a stale copy can never
-/// be what gets compiled into the tools that are about to regenerate it.
+/// be what gets compiled into the tools that are about to regenerate it. FsLexYacc.fsproj packs
+/// them from these same paths, so keep the two in step.
 let generatedSources =
     [
-        "src/FsLex.Core/fslexlex.fs"
-        "src/FsLex.Core/fslexpars.fs"
-        "src/FsLex.Core/fslexpars.fsi"
-        "src/FsYacc.Core/fsyacclex.fs"
-        "src/FsYacc.Core/fsyaccpars.fs"
-        "src/FsYacc.Core/fsyaccpars.fsi"
+        "src/FsLex.Core/obj/Release/netstandard2.0/fslexlex.fs"
+        "src/FsLex.Core/obj/Release/netstandard2.0/fslexpars.fs"
+        "src/FsLex.Core/obj/Release/netstandard2.0/fslexpars.fsi"
+        "src/FsYacc.Core/obj/Release/netstandard2.0/fsyacclex.fs"
+        "src/FsYacc.Core/obj/Release/netstandard2.0/fsyaccpars.fs"
+        "src/FsYacc.Core/obj/Release/netstandard2.0/fsyaccpars.fsi"
     ]
 
 /// JsonLexAndYaccExample is not listed: it uses the default output to the intermediate folder, so
@@ -205,6 +206,44 @@ let pack =
             // tools BuildTools published rather than a library of its own, so it can only be
             // packed once that publish output is on disk.
             return! exec "dotnet" [ "pack"; "src/FsLexYacc/FsLexYacc.fsproj"; "-c"; "Release"; "-o"; "bin" ]
+    }
+
+/// Run fslex.fsx and fsyacc.fsx out of the package that was just made, on a sample grammar.
+///
+/// No project compiles them, and the files they load only sit together inside the package, so
+/// nothing else notices when a rename or a new source file breaks them. They are run rather than
+/// type checked, because reading their arguments is part of what can break.
+let checkPackagedScripts =
+    async {
+        let folder = root </> "temp" </> "packaged-scripts"
+        let! _ = cleanDirs [ folder ]
+
+        let package = root </> "bin" </> $"FsLexYacc.%s{release.Version}.nupkg"
+        Compression.ZipFile.ExtractToDirectory(package, folder)
+
+        let mutable exitCode = 0
+
+        for tool, grammar in [ "fslex", "Lexer.fsl"; "fsyacc", "Parser.fsy" ] do
+            if exitCode = 0 then
+                let output = folder </> Path.ChangeExtension(grammar, ".fs")
+
+                let! code =
+                    exec
+                        "dotnet"
+                        [
+                            "fsi"
+                            folder </> "src" </> tool </> $"%s{tool}.fsx"
+                            root </> "tests" </> "JsonLexAndYaccExample" </> grammar
+                            "-o"
+                            output
+                        ]
+
+                if code = 0 && not (File.Exists output) then
+                    failwith $"%s{tool}.fsx did not write %s{output}."
+
+                exitCode <- code
+
+        return exitCode
     }
 
 /// Push the packages to NuGet, then create the matching GitHub release.
@@ -281,7 +320,7 @@ let projectsToAnalyze: string list =
         if m.Success then Some m.Groups.[1].Value else None)
     |> Array.toList
 
-/// The scripts the analyzers run over: the only F# in this repository no project compiles.
+/// The scripts the analyzers run over. No project compiles them.
 let scriptsToAnalyze: string list =
     [ "build.fsx"; "tests/fsyacc/OldFsYaccTests.fsx" ]
 
@@ -379,8 +418,12 @@ pipeline "Build" {
     stage "CheckFormat" { run "dotnet fantomas check ." }
     stage "BuildTools" { run buildTools }
     stage "BuildLibraries" { run buildLibraries }
+    stage "CheckExampleScript" { run "dotnet fsi tests/JsonLexAndYaccExample/Script.fsx" }
     stage "UnitTests" { run "dotnet test ." }
     stage "OldFsYaccTests" { run "dotnet fsi tests/fsyacc/OldFsYaccTests.fsx" }
+    // Only Release publishes, but packing here lets a pull request catch a broken package.
+    stage "NuGet" { run pack }
+    stage "CheckPackagedScripts" { run checkPackagedScripts }
     runIfOnlySpecified false
 }
 
@@ -391,9 +434,11 @@ pipeline "Release" {
     stage "CheckFormat" { run "dotnet fantomas check ." }
     stage "BuildTools" { run buildTools }
     stage "BuildLibraries" { run buildLibraries }
+    stage "CheckExampleScript" { run "dotnet fsi tests/JsonLexAndYaccExample/Script.fsx" }
     stage "UnitTests" { run "dotnet test ." }
     stage "OldFsYaccTests" { run "dotnet fsi tests/fsyacc/OldFsYaccTests.fsx" }
     stage "NuGet" { run pack }
+    stage "CheckPackagedScripts" { run checkPackagedScripts }
     stage "Publish" { run publish }
     runIfOnlySpecified true
 }

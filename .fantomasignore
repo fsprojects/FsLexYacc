@@ -14,5 +14,8 @@ src/FsYacc.Core/fsyacclex.fsi
 # Ignore for now
 tests/
 
+# The package that CheckPackagedScripts in build.fsx extracts
+temp/
+
 # We cannot parse this file for all define combinations
 src/FsLexYacc.Runtime/Parsing.fs

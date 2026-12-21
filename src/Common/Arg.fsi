@@ -34,7 +34,7 @@ type ArgParser =
     static member ParsePartial:
         cursor: int ref * argv: string array * arguments: ArgInfo seq * ?otherArgs: (string -> unit) * ?usageText: string -> unit
 
-    /// Parse the arguments given by System.Environment.GetCommandLineArgs()
+    /// Parse the arguments given by System.Environment.GetCommandLineArgs(), or by fsi.CommandLineArgs in a script
     /// according to the argument processing specifications "specs".
     /// Args begin with "-". Non-arguments are passed to "f" in
     /// order.  "use" is printed as part of the usage line if an error occurs.

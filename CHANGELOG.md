@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+* `fslex.fsx` and `fsyacc.fsx` in the `FsLexYacc` package can be run. The driver sources they need were missing, and they took their own file name as the input grammar.
+
 ## [13.0.0] - 2026-09-24
 
 ### Changed
